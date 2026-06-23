@@ -1,0 +1,19 @@
+from functools import wraps
+
+from flask import jsonify
+from flask_login import current_user
+
+
+def role_required(required_role):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return jsonify({'error': 'Authentication required'}), 401
+            if current_user.role != required_role:
+                return jsonify({'error': 'Forbidden'}), 403
+            if current_user.status != 'active':
+                return jsonify({'error': 'Account inactive'}), 403
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
