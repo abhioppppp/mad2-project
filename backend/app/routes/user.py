@@ -1,8 +1,6 @@
-from flask import Blueprint, jsonify, request, Response
+from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
-import csv
-import io
-
+from app.tasks.export_tasks import export_booking_history
 from app.services.booking_service import create_booking, list_user_bookings
 from app.services.trek_service import search_treks
 from app.utils.decorators import role_required
@@ -61,23 +59,8 @@ def update_profile():
 @login_required
 @role_required('user')
 def export_history():
-    bookings = list_user_bookings(current_user.id)
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(['User ID', 'Trek Name', 'Location', 'Booking Status', 'Payment Status', 'Booking Date'])
+    export_booking_history.delay(current_user.id)
 
-    for booking in bookings:
-        trek = booking.trek
-        writer.writerow([
-            current_user.id,
-            trek.name if trek else 'Unknown',
-            trek.location if trek else 'Unknown',
-            booking.status,
-            booking.payment_status,
-            booking.booking_date.isoformat() if booking.booking_date else '',
-        ])
-
-    csv_data = output.getvalue()
-    response = Response(csv_data, mimetype='text/csv')
-    response.headers.set('Content-Disposition', 'attachment', filename='booking_history.csv')
-    return response
+    return jsonify({
+        "message": "Export started successfully. Your booking history will be emailed shortly."
+    }), 202

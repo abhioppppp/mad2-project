@@ -1,6 +1,5 @@
 import csv
 import io
-
 from app.celery_app import celery
 from app.models.booking import Booking
 from app.models.user import User

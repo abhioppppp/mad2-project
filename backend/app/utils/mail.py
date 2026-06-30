@@ -17,7 +17,7 @@ def send_mail(to_address, subject, body, html=None, attachment=None):
         msg.add_alternative(html, subtype='html')
 
     if attachment is not None:
-        msg.add_attachment(attachment, maintype='text', subtype='csv', filename='booking_history.csv')
+        msg.add_attachment(attachment, subtype='csv', filename='booking_history.csv')
 
     try:
         with smtplib.SMTP('localhost') as smtp:

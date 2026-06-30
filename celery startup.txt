@@ -1,0 +1,86 @@
+commands:
+================= TMA PROJECT STARTUP =================
+
+1. Start Ubuntu VirtualBox.
+
+2. Start Redis:
+sudo service redis-server start
+
+3. Check Redis:
+redis-cli ping
+
+Expected Output:
+PONG
+
+-------------------------------------------------------
+
+BACKEND (Terminal 1)
+
+cd C:\Users\Admin\Desktop\Mad2\backend
+
+..\venv\Scripts\activate
+
+python app.py
+
+-------------------------------------------------------
+
+CELERY WORKER (Terminal 2)
+
+cd C:\Users\Admin\Desktop\Mad2\backend
+
+..\venv\Scripts\activate
+
+celery -A celery_worker:celery worker --pool=solo --loglevel=info
+
+Expected:
+Connected to redis://192.168.0.180:6379/0
+ready.
+
+-------------------------------------------------------
+
+CELERY BEAT (Terminal 3)
+
+cd C:\Users\Admin\Desktop\Mad2\backend
+
+..\venv\Scripts\activate
+
+celery -A celery_worker:celery beat --loglevel=info
+
+Expected:
+beat: Starting...
+
+-------------------------------------------------------
+
+FRONTEND (Terminal 4)
+
+cd C:\Users\Admin\Desktop\Mad2\frontend
+
+npm run dev
+
+-------------------------------------------------------
+
+STOPPING THE PROJECT
+
+Press Ctrl + C in:
+1. Flask
+2. Celery Worker
+3. Celery Beat
+4. Vue Frontend
+
+-------------------------------------------------------
+
+SHUTDOWN UBUNTU
+
+sudo shutdown now
+
+(or close VirtualBox using "Send the shutdown signal")
+
+=======================================================
+
+If Redis is not running:
+
+sudo service redis-server restart
+
+redis-cli ping
+
+=======================================================
