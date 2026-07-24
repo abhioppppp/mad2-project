@@ -1,7 +1,6 @@
 # Trekking Management Application (TMA)
 
 This repository contains a Flask backend and a Vue 3 frontend for a trekking management application.
-
 ## Backend
 
 Location: `backend/`
