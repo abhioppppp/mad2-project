@@ -1,6 +1,5 @@
 from flask import Blueprint, jsonify, request
 from flask_login import login_required
-
 from app.models.booking import Booking
 from app.models.trek import Trek
 from app.models.user import User
