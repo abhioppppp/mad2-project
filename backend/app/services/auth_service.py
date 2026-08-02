@@ -1,7 +1,6 @@
 from app.extensions import db
 from app.models.user import User
 
-
 def authenticate_user(email, password):
     if not email or not password:
         return None
@@ -9,7 +8,6 @@ def authenticate_user(email, password):
     if user and user.check_password(password):
         return user
     return None
-
 
 def register_user(payload):
     email = payload.get('email')
@@ -27,7 +25,6 @@ def register_user(payload):
     db.session.add(user)
     db.session.commit()
     return user
-
 
 def create_staff(payload):
     email = payload.get('email')

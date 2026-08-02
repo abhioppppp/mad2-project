@@ -19,6 +19,11 @@ def login():
     email = payload.get('email')
     password = payload.get('password')
 
+    # Check account status first to give a clearer error for non-active users
+    user_obj = User.query.filter_by(email=email).first()
+    if user_obj and user_obj.status != 'active':
+        return jsonify({'error': f'Account {user_obj.status}'}), 403
+
     user = authenticate_user(email, password)
     if not user:
         return jsonify({'error': 'Invalid credentials'}), 401

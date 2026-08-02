@@ -6,6 +6,7 @@ from app.models.user import User
 from app.services.auth_service import create_staff
 from app.services.trek_service import create_trek, list_treks, update_trek, assign_trek_staff, delete_trek
 from app.services.booking_service import list_all_bookings
+from app.utils.cache import get_cached_treks, make_cache_key, set_cached_treks
 from app.utils.decorators import role_required
 
 admin_bp = Blueprint('admin', __name__)
@@ -33,7 +34,15 @@ def dashboard():
 @role_required('admin')
 def get_treks():
     search = request.args.get('search')
-    return jsonify([trek.to_dict() for trek in list_treks(search)])
+    cache_key = make_cache_key('admin_treks', search=search)
+    cached = get_cached_treks(cache_key)
+    if cached is not None:
+        return jsonify(cached)
+
+    treks = list_treks(search)
+    treks_data = [trek.to_dict() for trek in treks]
+    set_cached_treks(cache_key, treks_data)
+    return jsonify(treks_data)
 
 
 @admin_bp.route('/treks', methods=['POST'])
@@ -126,11 +135,29 @@ def update_user_status(user_id):
     payload = request.get_json() or {}
     status = payload.get('status')
     user = User.query.get_or_404(user_id)
+    if user.role != 'user':
+        return jsonify({'error': 'Invalid user account.'}), 400
     if status:
         user.status = status
         from app.extensions import db
         db.session.commit()
     return jsonify(user.to_dict())
+
+
+@admin_bp.route('/staff/<int:staff_id>/status', methods=['PATCH'])
+@login_required
+@role_required('admin')
+def update_staff_status(staff_id):
+    payload = request.get_json() or {}
+    status = payload.get('status')
+    staff = User.query.get_or_404(staff_id)
+    if staff.role != 'staff':
+        return jsonify({'error': 'Invalid staff account.'}), 400
+    if status:
+        staff.status = status
+        from app.extensions import db
+        db.session.commit()
+    return jsonify(staff.to_dict())
 
 
 @admin_bp.route('/bookings', methods=['GET'])

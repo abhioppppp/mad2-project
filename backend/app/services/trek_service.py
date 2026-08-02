@@ -2,6 +2,7 @@ from datetime import datetime
 from app.extensions import db
 from app.models.trek import Trek
 from app.models.user import User
+from app.utils.cache import delete_cached_keys
 
 
 def parse_date(date_str):
@@ -37,6 +38,7 @@ def create_trek(payload):
     )
     db.session.add(trek)
     db.session.commit()
+    delete_cached_keys('treks*')
     return trek
 
 
@@ -64,6 +66,7 @@ def update_trek(trek, payload, staff_update=False):
         trek.status = payload['completion_status']
 
     db.session.commit()
+    delete_cached_keys('treks*')
     return trek
 
 
@@ -73,6 +76,7 @@ def assign_trek_staff(trek, staff_id):
         raise ValueError('Invalid staff member')
     trek.assigned_staff_id = staff.id
     db.session.commit()
+    delete_cached_keys('treks*')
     return trek
 
 
@@ -80,6 +84,7 @@ def delete_trek(trek):
     """Delete a trek from the database"""
     db.session.delete(trek)
     db.session.commit()
+    delete_cached_keys('treks*')
     return True
 
 

@@ -16,8 +16,8 @@ class Trek(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     bookings = db.relationship('Booking', back_populates='trek', lazy=True)
     staff = db.relationship('User', back_populates='assigned_treks', foreign_keys=[assigned_staff_id])
-    def to_dict(self):
-        return {
+    def to_dict(self, include_participant_count=False):
+        data = {
             'id': self.id,
             'name': self.name,
             'location': self.location,
@@ -31,3 +31,8 @@ class Trek(db.Model):
             'description': self.description,
             'created_at': self.created_at.isoformat() if self.created_at else None,
         }
+        if include_participant_count:
+            data['participant_count'] = sum(
+                1 for booking in self.bookings if booking.status == 'Booked'
+            )
+        return data

@@ -106,14 +106,39 @@
 
         <div class="card shadow-sm">
           <div class="card-body">
-            <h4>Active Staff</h4>
+            <h4>Staff Management</h4>
             <div v-if="staff.length === 0" class="alert alert-info">No staff added yet.</div>
-            <ul class="list-group" v-else>
-              <li class="list-group-item" v-for="member in staff" :key="member.id">
-                <strong>{{ member.name }}</strong><br />
-                {{ member.email }}
-              </li>
-            </ul>
+            <div v-else class="table-responsive">
+              <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="member in staff" :key="member.id">
+                    <td>{{ member.name }}</td>
+                    <td>{{ member.email }}</td>
+                    <td>{{ member.phone || '-' }}</td>
+                    <td>
+                      <span v-if="member.status === 'active'" class="badge bg-success">Active</span>
+                      <span v-else class="badge bg-danger">{{ member.status }}</span>
+                    </td>
+                    <td>
+                      <select :value="member.status" @change="changeStaffStatus(member.id, $event)" class="form-select form-select-sm">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="blacklisted">Blacklisted</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -176,6 +201,7 @@
                 <label class="form-label">Status</label>
                 <select v-model="editingTrek.status" class="form-select">
                   <option>Pending</option>
+                  <option>Approved</option>
                   <option>Open</option>
                   <option>Closed</option>
                   <option>Completed</option>
@@ -212,7 +238,7 @@
             <label class="form-label">Select Staff Member</label>
             <select v-model="selectedStaffId" class="form-select">
               <option value="">-- Choose Staff --</option>
-              <option v-for="member in staff" :key="member.id" :value="member.id">
+              <option v-for="member in activeStaff" :key="member.id" :value="member.id">
                 {{ member.name }} ({{ member.email }})
               </option>
             </select>
@@ -222,6 +248,40 @@
             <button class="btn btn-secondary" @click="assigningTrek = null">Cancel</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="mt-4">
+      <h4>All Bookings</h4>
+      <div v-if="bookings.length === 0" class="alert alert-info">No bookings yet.</div>
+      <div v-else class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Trek</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Booked On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="booking in bookings" :key="booking.id">
+              <td>{{ booking.id }}</td>
+              <td>{{ booking.user?.name || booking.user_id }}</td>
+              <td>{{ booking.trek?.name || booking.trek_id }}</td>
+              <td>{{ booking.trek?.location || '-' }}</td>
+              <td>
+                <span class="badge bg-primary">{{ booking.status }}</span>
+              </td>
+              <td>{{ booking.payment_status }}</td>
+              <td>{{ formatDate(booking.booking_date) }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -285,6 +345,7 @@ export default {
       treks: [],
       staff: [],
       users: [],
+      bookings: [],
       filteredUsers: [],
       message: null,
       error: null,
@@ -310,6 +371,11 @@ export default {
       },
     }
   },
+  computed: {
+    activeStaff() {
+      return this.staff.filter((member) => member.status === 'active')
+    },
+  },
   methods: {
     loadDashboard() {
       this.$axios.get('/api/admin/dashboard').then((response) => {
@@ -328,6 +394,14 @@ export default {
       })
       this.$axios.get('/api/admin/users').then((response) => {
         this.users = response.data
+        if (!this.userSearch.trim()) {
+          this.filteredUsers = response.data
+        } else {
+          this.searchUsers()
+        }
+      })
+      this.$axios.get('/api/admin/bookings').then((response) => {
+        this.bookings = response.data
       })
     },
 
@@ -432,11 +506,27 @@ export default {
         this.error = err.response?.data?.error || 'Failed to update user status'
       })
     },
+
+    changeStaffStatus(staffId, event) {
+      const status = event.target.value
+      this.error = null
+      this.message = null
+      this.$axios.patch(`/api/admin/staff/${staffId}/status`, { status }).then(() => {
+        this.message = `Staff status changed to ${status}!`
+        this.loadDashboard()
+      }).catch((err) => {
+        this.error = err.response?.data?.error || 'Failed to update staff status'
+      })
+    },
+
+    formatDate(value) {
+      if (!value) return '-'
+      return new Date(value).toLocaleString()
+    },
   },
 
   mounted() {
     this.loadDashboard()
-    this.filteredUsers = this.users
   },
 }
 </script>

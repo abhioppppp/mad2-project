@@ -13,7 +13,7 @@ staff_bp = Blueprint('staff', __name__)
 @role_required('staff')
 def get_assigned_treks():
     treks = staff_treks(current_user.id)
-    return jsonify([trek.to_dict() for trek in treks])
+    return jsonify([trek.to_dict(include_participant_count=True) for trek in treks])
 
 
 @staff_bp.route('/treks/<int:trek_id>', methods=['PATCH'])

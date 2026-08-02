@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from app.tasks.export_tasks import export_booking_history
 from app.services.booking_service import create_booking, list_user_bookings
 from app.services.trek_service import search_treks
+from app.utils.cache import get_cached_treks, make_cache_key, set_cached_treks
 from app.utils.decorators import role_required
 from app.extensions import db
 
@@ -17,8 +18,22 @@ def available_treks():
     difficulty = request.args.get('difficulty')
     location = request.args.get('location')
     duration = request.args.get('duration')
+
+    cache_key = make_cache_key(
+        'treks',
+        search=query,
+        difficulty=difficulty,
+        location=location,
+        duration=duration,
+    )
+    cached = get_cached_treks(cache_key)
+    if cached is not None:
+        return jsonify(cached)
+
     treks = search_treks(query, difficulty, location, duration)
-    return jsonify([trek.to_dict() for trek in treks])
+    treks_data = [trek.to_dict() for trek in treks]
+    set_cached_treks(cache_key, treks_data)
+    return jsonify(treks_data)
 
 
 @user_bp.route('/bookings', methods=['GET'])

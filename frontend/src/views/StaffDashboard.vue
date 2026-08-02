@@ -8,7 +8,10 @@
           <div class="card-body">
             <h5>{{ trek.name }}</h5>
             <p>{{ trek.location }} • {{ trek.difficulty }}</p>
-            <p class="small mb-2">Slots: {{ trek.available_slots }} • Status: {{ trek.status }}</p>
+            <p class="small mb-2">
+              Slots: {{ trek.available_slots }} • Status: {{ trek.status }} •
+              Registered: {{ trek.participant_count ?? 0 }}
+            </p>
             <div class="mb-3">
               <label class="form-label">Update Slots</label>
               <input v-model.number="trek.available_slots" type="number" min="0" class="form-control" />

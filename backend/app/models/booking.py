@@ -21,4 +21,5 @@ class Booking(db.Model):
             'payment_status': self.payment_status,
             'notes': self.notes,
             'trek': self.trek.to_dict() if self.trek else None,
+            'user': self.user.to_dict() if self.user else None,
         }

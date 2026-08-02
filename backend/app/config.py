@@ -10,9 +10,9 @@ class BaseConfig:
         'sqlite:///' + os.path.join(basedir, 'instance', 'tma.db')
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    CELERY_BROKER_URL = 'redis://192.168.0.180:6379/0'
-    CELERY_RESULT_BACKEND = 'redis://192.168.0.180:6379/1'
-    REDIS_URL = 'redis://192.168.0.180:6379/2'
+    CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://10.115.86.209:6379/0')
+    CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://10.115.86.209:6379/1')
+    REDIS_URL = os.environ.get('REDIS_URL', 'redis://10.115.86.209:6379/2')
     MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER', 'no-reply@tma.local')
     ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@gmail.com')
     ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '1234')
