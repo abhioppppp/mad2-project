@@ -8,7 +8,7 @@ init_celery(flask_app)
 celery.conf.beat_schedule = {
     'daily-reminders': {
         'task': 'app.tasks.reminder_tasks.send_daily_reminders',
-        'schedule': crontab(hour=9, minute=0),
+        'schedule': crontab(minute='*'),
     },
     'monthly-report': {
         'task': 'app.tasks.report_tasks.generate_monthly_report',
